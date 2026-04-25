@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔️ Combate Lógico</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #FF0022;
+  --red2: #FF2244;
+  --red-dark: #8B0010;
+  --red-glow: #FF003340;
+  --black: #050505;
+  --black2: #0A0A0A;
+  --black3: #111;
+  --black4: #1A0005;
+  --white: #FFF;
+  --gray: #888;
+  --gray-dark: #333;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);
+  pointer-events:none; z-index:1000;
+}
+
+/* HEADER */
+.header {
+  text-align:center;
+  padding: 32px 20px 18px;
+  border-bottom: 1px solid var(--red-dark);
+  background: linear-gradient(180deg,#0D0000 0%,transparent 100%);
+}
+.header-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size: clamp(42px,9vw,88px);
+  letter-spacing:8px;
+  text-shadow: 0 0 20px var(--red), 0 0 60px var(--red-dark);
+  animation: pulse 3s ease-in-out infinite;
+}
+.header-title span { color: var(--red); }
+@keyframes pulse {
+  0%,100%{ text-shadow:0 0 20px var(--red),0 0 60px var(--red-dark); }
+  50%{ text-shadow:0 0 35px var(--red),0 0 90px var(--red-dark); }
+}
+.header-sub {
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px; color:var(--red);
+  letter-spacing:4px; margin-top:6px; opacity:.8;
+}
+
+/* LAYOUT */
+.layout {
+  display:grid;
+  grid-template-columns: 300px 1fr;
+  min-height: calc(100vh - 120px);
+}
+
+/* LEFT PANEL */
+.left {
+  background: var(--black2);
+  border-right: 2px solid var(--red-dark);
+  padding: 24px 18px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.panel-label {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:18px; letter-spacing:4px; color:var(--red);
+  border-bottom:1px solid var(--red-dark);
+  padding-bottom:10px; margin-bottom:4px;
+}
+
+/* CONDITION CARD */
+.ccard {
+  background: var(--black3);
+  border: 1px solid var(--gray-dark);
+  border-radius:4px; padding:12px 14px;
+  cursor:pointer; transition:all .15s;
+  position:relative;
+}
+.ccard::before {
+  content:''; position:absolute;
+  left:0;top:0;bottom:0; width:3px;
+  background:var(--gray-dark); transition:all .15s;
+  border-radius:4px 0 0 4px;
+}
+.ccard.on { border-color:var(--red); background:var(--black4); }
+.ccard.on::before { background:var(--red); box-shadow:0 0 6px var(--red); }
+.ccard-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.ccard-name { font-family:'Bebas Neue',sans-serif; font-size:14px; letter-spacing:2px; color:var(--gray); }
+.ccard.on .ccard-name { color:var(--white); }
+.ccard-key {
+  font-family:'Share Tech Mono',monospace; font-size:11px;
+  color:var(--red); background:var(--black4);
+  border:1px solid var(--red-dark); padding:2px 6px; border-radius:2px;
+}
+.toggle-row { display:flex; align-items:center; gap:10px; }
+.track {
+  width:46px; height:22px;
+  background:var(--black); border:2px solid var(--gray-dark);
+  border-radius:11px; position:relative; cursor:pointer; transition:all .2s; flex-shrink:0;
+}
+.track.on { background:var(--black4); border-color:var(--red); box-shadow:0 0 8px var(--red-glow); }
+.thumb {
+  width:14px; height:14px; border-radius:50%;
+  background:var(--gray-dark); position:absolute;
+  top:2px; left:2px; transition:all .2s;
+}
+.track.on .thumb { background:var(--red); left:24px; box-shadow:0 0 5px var(--red); }
+.tval {
+  font-family:'Share Tech Mono',monospace;
+  font-size:14px; font-weight:bold; color:var(--gray); transition:color .2s; min-width:14px;
+}
+.tval.on { color:var(--red); text-shadow:0 0 5px var(--red); }
+
+/* RIGHT PANEL */
+.right { padding:24px 24px; display:flex; flex-direction:column; gap:22px; }
+
+/* HP BARS */
+.hp-section { display:grid; grid-template-columns:1fr 60px 1fr; gap:16px; align-items:center; }
+.hp-block { display:flex; flex-direction:column; gap:6px; }
+.hp-block.enemy { align-items:flex-end; }
+.hp-name { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:3px; }
+.hp-name.player { color:var(--red); }
+.hp-name.enemy  { color:#FF4400; }
+.hp-bar-wrap { width:100%; height:20px; background:var(--black3); border:1px solid var(--gray-dark); border-radius:2px; overflow:hidden; }
+.hp-bar { height:100%; transition:width .4s ease; border-radius:2px; }
+.hp-bar.player-bar { background: linear-gradient(90deg,#AA0010,var(--red)); box-shadow:0 0 8px var(--red-glow); }
+.hp-bar.enemy-bar  { background: linear-gradient(90deg,#FF4400,#FF7700); box-shadow:0 0 8px #FF440040; }
+.hp-nums { font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--gray); }
+.vs-badge {
+  font-family:'Bebas Neue',sans-serif; font-size:28px;
+  color:var(--red); text-align:center;
+  text-shadow:0 0 10px var(--red-dark);
+}
+
+/* ROUND / STATUS */
+.round-bar {
+  display:flex; justify-content:center; align-items:center; gap:20px;
+  font-family:'Share Tech Mono',monospace; font-size:13px; color:var(--gray);
+}
+.round-num {
+  font-family:'Bebas Neue',sans-serif; font-size:24px;
+  color:var(--red); letter-spacing:4px;
+}
+
+/* ATTACKS */
+.atk-label { font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:4px; color:var(--red); border-bottom:1px solid var(--red-dark); padding-bottom:10px; }
+.atk-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.atk-card {
+  background:var(--black3); border:1px solid var(--gray-dark);
+  border-radius:6px; padding:16px; transition:all .2s;
+}
+.atk-card.live {
+  border-color:var(--red); background:var(--black4);
+  box-shadow:0 0 18px #FF002215;
+  animation:atkPulse 2s ease-in-out infinite;
+}
+@keyframes atkPulse {
+  0%,100%{ box-shadow:0 0 18px #FF002215; }
+  50%{ box-shadow:0 0 28px #FF002230; }
+}
+.atk-name { font-family:'Bebas Neue',sans-serif; font-size:19px; letter-spacing:2px; margin-bottom:3px; }
+.atk-formula {
+  font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--red);
+  padding:3px 7px; background:#0D0003; border-left:2px solid var(--red-dark);
+  display:inline-block; margin-bottom:10px;
+}
+.atk-eval-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.atk-eval { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--gray); line-height:1.5; }
+.atk-eval .v { color:var(--red); font-weight:bold; }
+.atk-eval .f { color:#333; }
+.badge {
+  font-family:'Bebas Neue',sans-serif; font-size:24px;
+  padding:4px 12px; border-radius:3px; border:2px solid; transition:all .2s;
+}
+.badge.t { color:var(--red); border-color:var(--red); background:var(--black4); text-shadow:0 0 8px var(--red); box-shadow:0 0 10px var(--red-glow); }
+.badge.f { color:#333; border-color:#1A1A1A; background:var(--black2); }
+
+.atk-btn {
+  width:100%; padding:10px;
+  font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:3px;
+  border:2px solid; border-radius:4px; cursor:pointer; transition:all .15s;
+}
+.atk-btn.on {
+  background:var(--red); border-color:var(--red2); color:var(--white);
+  box-shadow:0 0 18px var(--red-glow);
+}
+.atk-btn.on:hover { background:var(--red2); transform:translateY(-1px); }
+.atk-btn.on:active { transform:translateY(1px); }
+.atk-btn.off { background:transparent; border-color:#1A1A1A; color:#2A2A2A; cursor:not-allowed; }
+
+/* LOG */
+.log-wrap { background:var(--black2); border:1px solid var(--gray-dark); border-radius:6px; padding:14px 18px; }
+.log-title { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--red); letter-spacing:3px; margin-bottom:8px; opacity:.7; }
+.log-entry {
+  font-family:'Share Tech Mono',monospace; font-size:13px;
+  padding:5px 0; border-bottom:1px solid #141414;
+  display:flex; gap:8px; align-items:center;
+  animation: logIn .3s ease;
+}
+@keyframes logIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:none} }
+.log-time { color:var(--gray); font-size:11px; flex-shrink:0; }
+.log-p  { color:var(--red); }
+.log-e  { color:#FF6600; }
+.log-s  { color:#888; }
+
+/* GAME OVER / WIN */
+.overlay-screen {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.92);
+  flex-direction:column; align-items:center; justify-content:center;
+  z-index:900; gap:20px;
+}
+.overlay-screen.show { display:flex; }
+.overlay-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size: clamp(56px,12vw,110px);
+  letter-spacing:10px;
+  animation: pulse 2s ease-in-out infinite;
+}
+.overlay-title.win  { color:var(--red); text-shadow:0 0 30px var(--red),0 0 80px var(--red-dark); }
+.overlay-title.lose { color:#444; text-shadow:none; }
+.overlay-sub { font-family:'Share Tech Mono',monospace; font-size:14px; color:var(--gray); letter-spacing:4px; }
+.restart-btn {
+  margin-top:10px; padding:14px 48px;
+  font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:4px;
+  background:var(--red); border:2px solid var(--red2); color:var(--white);
+  border-radius:4px; cursor:pointer;
+  box-shadow:0 0 24px var(--red-glow); transition:all .15s;
+}
+.restart-btn:hover { background:var(--red2); transform:scale(1.05); }
+
+/* HIT FLASH */
+.hit-overlay {
+  position:fixed; inset:0; pointer-events:none; z-index:500;
+  border:6px solid var(--red); opacity:0;
+}
+.hit-overlay.flash { animation:hflash .35s ease forwards; }
+@keyframes hflash { 0%{opacity:1} 100%{opacity:0} }
+.hit-overlay.ehit { border-color:#FF6600; }
+
+.boom {
+  position:fixed; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  font-size:72px; pointer-events:none; z-index:600; opacity:0;
+}
+.boom.show { animation:boomPop .65s ease forwards; }
+@keyframes boomPop {
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+  30%{opacity:1;transform:translate(-50%,-50%) scale(1.4)}
+  70%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-60%) scale(.8)}
+}
+
+/* ENEMY ATTACK INDICATOR */
+.enemy-atk-bar {
+  text-align:center; padding:8px;
+  font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--gray);
+  background:var(--black3); border:1px solid var(--gray-dark); border-radius:4px;
+  letter-spacing:2px;
+}
+.enemy-atk-bar.danger { color:#FF4400; border-color:#FF4400; background:#0D0300; animation:pulse 1s infinite; }
+
+/* RESPONSIVE */
+@media(max-width:850px){
+  .layout{ grid-template-columns:1fr; }
+  .left{ border-right:none; border-bottom:2px solid var(--red-dark); }
+  .atk-grid{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="hit-overlay" id="hitFx"></div>
+<div class="boom" id="boom"></div>
+
+<!-- GAME OVER / WIN SCREENS -->
+<div class="overlay-screen" id="screenWin">
+  <div class="overlay-title win">VITÓRIA!</div>
+  <div class="overlay-sub">// INIMIGO ELIMINADO //</div>
+  <button class="restart-btn" onclick="restart()">↺ JOGAR NOVAMENTE</button>
+</div>
+<div class="overlay-screen" id="screenLose">
+  <div class="overlay-title lose">DERROTA</div>
+  <div class="overlay-sub">// VOCÊ FOI ELIMINADO //</div>
+  <button class="restart-btn" onclick="restart()">↺ TENTAR NOVAMENTE</button>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-title">COMBATE <span>LÓGICO</span></div>
+  <div class="header-sub">// SISTEMA DE LÓGICA PROPOSICIONAL //</div>
+</header>
+
+<div class="layout">
+
+  <!-- LEFT: VARIÁVEIS -->
+  <aside class="left">
+    <div class="panel-label">⚡ VARIÁVEIS DE ESTADO</div>
+
+    <div class="ccard" id="cE" onclick="tog('E')">
+      <div class="ccard-head"><span class="ccard-name">Energia</span><span class="ccard-key">E</span></div>
+      <div class="toggle-row">
+        <div class="track" id="trE"><div class="thumb"></div></div>
+        <span class="tval" id="tvE">F</span>
+      </div>
+    </div>
+
+    <div class="ccard" id="cP" onclick="tog('P')">
+      <div class="ccard-head"><span class="ccard-name">Perto do Inimigo</span><span class="ccard-key">P</span></div>
+      <div class="toggle-row">
+        <div class="track" id="trP"><div class="thumb"></div></div>
+        <span class="tval" id="tvP">F</span>
+      </div>
+    </div>
+
+    <div class="ccard" id="cJ" onclick="tog('J')">
+      <div class="ccard-head"><span class="ccard-name">Está Pulando</span><span class="ccard-key">J</span></div>
+      <div class="toggle-row">
+        <div class="track" id="trJ"><div class="thumb"></div></div>
+        <span class="tval" id="tvJ">F</span>
+      </div>
+    </div>
+
+    <div class="ccard" id="cH" onclick="tog('H')">
+      <div class="ccard-head"><span class="ccard-name">HP Alto (Player)</span><span class="ccard-key">H</span></div>
+      <div class="toggle-row">
+        <div class="track" id="trH"><div class="thumb"></div></div>
+        <span class="tval" id="tvH">F</span>
+      </div>
+    </div>
+
+    <div class="ccard" id="cA" onclick="tog('A')">
+      <div class="ccard-head"><span class="ccard-name">Inimigo Atacou</span><span class="ccard-key">A</span></div>
+      <div class="toggle-row">
+        <div class="track" id="trA"><div class="thumb"></div></div>
+        <span class="tval" id="tvA">F</span>
+      </div>
+    </div>
+
+    <div class="ccard" id="cD" onclick="tog('D')">
+      <div class="ccard-head"><span class="ccard-name">Defendendo</span><span class="ccard-key">D</span></div>
+      <div class="toggle-row">
+        <div class="track" id="trD"><div class="thumb"></div></div>
+        <span class="tval" id="tvD">F</span>
+      </div>
+    </div>
+
+    <div class="ccard" id="cL" onclick="tog('L')">
+      <div class="ccard-head"><span class="ccard-name">HP Baixo (Inimigo)</span><span class="ccard-key">L</span></div>
+      <div class="toggle-row">
+        <div class="track" id="trL"><div class="thumb"></div></div>
+        <span class="tval" id="tvL">F</span>
+      </div>
+    </div>
+
+    <div class="ccard" id="cN" onclick="tog('N')">
+      <div class="ccard-head"><span class="ccard-name">Nível Alto (Player)</span><span class="ccard-key">N</span></div>
+      <div class="toggle-row">
+        <div class="track" id="trN"><div class="thumb"></div></div>
+        <span class="tval" id="tvN">F</span>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- RIGHT -->
+  <main class="right">
+
+    <!-- HP BARS -->
+    <div class="hp-section">
+      <div class="hp-block">
+        <div class="hp-name player">⚔️ JOGADOR</div>
+        <div class="hp-bar-wrap"><div class="hp-bar player-bar" id="playerBar" style="width:100%"></div></div>
+        <div class="hp-nums"><span id="playerHP">100</span> / 100 HP</div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="hp-block enemy">
+        <div class="hp-name enemy">INIMIGO 💀</div>
+        <div class="hp-bar-wrap"><div class="hp-bar enemy-bar" id="enemyBar" style="width:100%"></div></div>
+        <div class="hp-nums"><span id="enemyHP">100</span> / 100 HP</div>
+      </div>
+    </div>
+
+    <!-- ROUND + ENEMY STATUS -->
+    <div class="round-bar">
+      <span>ROUND</span>
+      <span class="round-num" id="roundNum">1</span>
+      <span>|</span>
+      <span id="enemyStatus">Inimigo aguardando...</span>
+    </div>
+
+    <div class="enemy-atk-bar" id="enemyAtkBar">⏳ INIMIGO VAI ATACAR APÓS SUA JOGADA</div>
+
+    <!-- ATTACKS -->
+    <div>
+      <div class="atk-label">⚔️ SEUS ATAQUES</div>
+      <div style="height:12px"></div>
+      <div class="atk-grid">
+
+        <div class="atk-card" id="ac-soco">
+          <div class="atk-name">💪 SOCO FORTE</div>
+          <div class="atk-formula">E ∧ P</div>
+          <div class="atk-eval-row">
+            <div class="atk-eval" id="ev-soco">—</div>
+            <div class="badge f" id="bd-soco">F ❌</div>
+          </div>
+          <button class="atk-btn off" id="bt-soco" onclick="attack('soco')" disabled>ATACAR — 25 DMG</button>
+        </div>
+
+        <div class="atk-card" id="ac-chute">
+          <div class="atk-name">🦵 CHUTE ESPECIAL</div>
+          <div class="atk-formula">¬J ∧ H</div>
+          <div class="atk-eval-row">
+            <div class="atk-eval" id="ev-chute">—</div>
+            <div class="badge f" id="bd-chute">F ❌</div>
+          </div>
+          <button class="atk-btn off" id="bt-chute" onclick="attack('chute')" disabled>ATACAR — 30 DMG</button>
+        </div>
+
+        <div class="atk-card" id="ac-contra">
+          <div class="atk-name">🛡️ CONTRA-ATAQUE</div>
+          <div class="atk-formula">A ∨ D</div>
+          <div class="atk-eval-row">
+            <div class="atk-eval" id="ev-contra">—</div>
+            <div class="badge f" id="bd-contra">F ❌</div>
+          </div>
+          <button class="atk-btn off" id="bt-contra" onclick="attack('contra')" disabled>ATACAR — 20 DMG</button>
+        </div>
+
+        <div class="atk-card" id="ac-golpe">
+          <div class="atk-name">🔥 GOLPE FINAL</div>
+          <div class="atk-formula">L ∧ N</div>
+          <div class="atk-eval-row">
+            <div class="atk-eval" id="ev-golpe">—</div>
+            <div class="badge f" id="bd-golpe">F ❌</div>
+          </div>
+          <button class="atk-btn off" id="bt-golpe" onclick="attack('golpe')" disabled>ATACAR — 50 DMG</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <div class="log-wrap">
+      <div class="log-title">// LOG DE COMBATE //</div>
+      <div id="logBox">
+        <div class="log-entry"><span>⚙️</span><span class="log-time">[00:00]</span><span class="log-s">Combate iniciado. Ative as variáveis e ataque!</span></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ========== ESTADO ==========
+const S = { E:false,P:false,J:false,H:false,A:false,D:false,L:false,N:false };
+let playerHP = 100, enemyHP = 100, round = 1, busy = false;
+
+const ATK = {
+  soco:  { name:'SOCO FORTE',   emoji:'💪', dmg:25, formula:'E ∧ P',  calc:()=>S.E&&S.P },
+  chute: { name:'CHUTE ESPECIAL',emoji:'🦵', dmg:30, formula:'¬J ∧ H', calc:()=>!S.J&&S.H },
+  contra:{ name:'CONTRA-ATAQUE',emoji:'🛡️', dmg:20, formula:'A ∨ D',  calc:()=>S.A||S.D },
+  golpe: { name:'GOLPE FINAL',  emoji:'🔥', dmg:50, formula:'L ∧ N',  calc:()=>S.L&&S.N },
+};
+
+// ========== TOGGLE ==========
+function tog(k) {
+  if (busy) return;
+  S[k] = !S[k];
+  const tr = document.getElementById('tr'+k);
+  const tv = document.getElementById('tv'+k);
+  const cc = document.getElementById('c'+k);
+  tr.classList.toggle('on', S[k]);
+  tv.textContent = S[k] ? 'V' : 'F';
+  tv.className = 'tval' + (S[k] ? ' on' : '');
+  cc.classList.toggle('on', S[k]);
+  updateAtks();
+}
+
+// ========== UPDATE ATTACKS ==========
+function bv(v){ return v ? '<span class="v">V</span>' : '<span class="f">F</span>'; }
+function bvt(v){ return v ? 'V' : 'F'; }
+
+function updateAtks() {
+  setAtk('soco',  ATK.soco.calc(),  `E ∧ P = ${bv(S.E)} ∧ ${bv(S.P)} = `);
+  setAtk('chute', ATK.chute.calc(), `¬J ∧ H = ${bv(!S.J)} ∧ ${bv(S.H)} = `);
+  setAtk('contra',ATK.contra.calc(),`A ∨ D = ${bv(S.A)} ∨ ${bv(S.D)} = `);
+  setAtk('golpe', ATK.golpe.calc(), `L ∧ N = ${bv(S.L)} ∧ ${bv(S.N)} = `);
+  // sync H and L from actual HP
+  syncHPVars();
+}
+
+function setAtk(id, ok, evalStr) {
+  const ac = document.getElementById('ac-'+id);
+  const bd = document.getElementById('bd-'+id);
+  const bt = document.getElementById('bt-'+id);
+  const ev = document.getElementById('ev-'+id);
+  const res = ok ? '<span class="v">V</span>' : '<span class="f">F</span>';
+  ev.innerHTML = evalStr + res;
+  if (ok) {
+    ac.classList.add('live');
+    bd.className='badge t'; bd.textContent='V ✅';
+    bt.className='atk-btn on'; bt.disabled=false;
+  } else {
+    ac.classList.remove('live');
+    bd.className='badge f'; bd.textContent='F ❌';
+    bt.className='atk-btn off'; bt.disabled=true;
+  }
+}
+
+// ========== SYNC HP VARS ==========
+function syncHPVars() {
+  // H = player HP > 50
+  if (S.H !== (playerHP > 50)) {
+    S.H = playerHP > 50;
+    const tr = document.getElementById('trH');
+    const tv = document.getElementById('tvH');
+    const cc = document.getElementById('cH');
+    tr.classList.toggle('on', S.H);
+    tv.textContent = S.H ? 'V' : 'F';
+    tv.className = 'tval' + (S.H ? ' on' : '');
+    cc.classList.toggle('on', S.H);
+  }
+  // L = enemy HP < 30
+  if (S.L !== (enemyHP < 30)) {
+    S.L = enemyHP < 30;
+    const tr = document.getElementById('trL');
+    const tv = document.getElementById('tvL');
+    const cc = document.getElementById('cL');
+    tr.classList.toggle('on', S.L);
+    tv.textContent = S.L ? 'V' : 'F';
+    tv.className = 'tval' + (S.L ? ' on' : '');
+    cc.classList.toggle('on', S.L);
+  }
+}
+
+// ========== ATTACK ==========
+function attack(id) {
+  if (busy || !ATK[id].calc()) return;
+  busy = true;
+
+  const a = ATK[id];
+  const dmg = a.dmg;
+  enemyHP = Math.max(0, enemyHP - dmg);
+
+  showBoom(a.emoji, false);
+  flashScreen(false);
+  updateHP();
+  log(`💥 ${a.name} [${a.formula}=V] → ${dmg} de dano no inimigo!`, 'p');
+
+  // Reset A after use (enemy didn't attack this turn)
+  S.A = false;
+  document.getElementById('trA').classList.remove('on');
+  document.getElementById('tvA').textContent = 'F';
+  document.getElementById('tvA').className = 'tval';
+  document.getElementById('cA').classList.remove('on');
+
+  if (enemyHP <= 0) { setTimeout(()=>{ showScreen('win'); }, 600); busy=false; return; }
+
+  document.getElementById('enemyAtkBar').textContent = '⚔️ INIMIGO CONTRA-ATACANDO...';
+  document.getElementById('enemyAtkBar').classList.add('danger');
+
+  // Enemy counter attack after delay
+  setTimeout(() => {
+    const edm = enemyCounterAttack();
+    playerHP = Math.max(0, playerHP - edm);
+
+    // Mark A = true (enemy attacked)
+    S.A = true;
+    document.getElementById('trA').classList.add('on');
+    document.getElementById('tvA').textContent = 'V';
+    document.getElementById('tvA').className = 'tval on';
+    document.getElementById('cA').classList.add('on');
+
+    flashScreen(true);
+    showBoom('💀', true);
+    updateHP();
+    log(`👊 Inimigo atacou! ${edm} de dano no jogador.`, 'e');
+
+    document.getElementById('enemyAtkBar').textContent = '⏳ INIMIGO VAI ATACAR APÓS SUA JOGADA';
+    document.getElementById('enemyAtkBar').classList.remove('danger');
+
+    round++;
+    document.getElementById('roundNum').textContent = round;
+
+    if (playerHP <= 0) { setTimeout(()=>{ showScreen('lose'); }, 400); }
+
+    updateAtks();
+    busy = false;
+  }, 900);
+}
+
+function enemyCounterAttack() {
+  // Enemy damage scales slightly with rounds, random between 10-25
+  const base = 10 + Math.floor(Math.random() * 16);
+  const bonus = Math.floor(round * 1.5);
+  return Math.min(base + bonus, 35);
+}
+
+// ========== HP UI ==========
+function updateHP() {
+  document.getElementById('playerHP').textContent = playerHP;
+  document.getElementById('enemyHP').textContent  = enemyHP;
+  document.getElementById('playerBar').style.width = playerHP + '%';
+  document.getElementById('enemyBar').style.width  = enemyHP + '%';
+  syncHPVars();
+  updateAtks();
+}
+
+// ========== FX ==========
+function flashScreen(isEnemy) {
+  const el = document.getElementById('hitFx');
+  el.className = 'hit-overlay' + (isEnemy ? ' ehit' : '');
+  el.classList.add('flash');
+  setTimeout(()=>el.classList.remove('flash'), 350);
+}
+
+function showBoom(emoji, isEnemy) {
+  const el = document.getElementById('boom');
+  el.textContent = emoji;
+  el.style.color = isEnemy ? '#FF6600' : '#FF0022';
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 650);
+}
+
+// ========== LOG ==========
+function log(msg, type) {
+  const box = document.getElementById('logBox');
+  const now = new Date();
+  const t = `[${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}]`;
+  const d = document.createElement('div');
+  d.className = 'log-entry';
+  d.innerHTML = `<span class="log-time">${t}</span><span class="log-${type}">${msg}</span>`;
+  box.insertBefore(d, box.firstChild);
+  if (box.children.length > 8) box.removeChild(box.lastChild);
+}
+
+// ========== SCREENS ==========
+function showScreen(id) {
+  document.getElementById('screen'+id.charAt(0).toUpperCase()+id.slice(1)).classList.add('show');
+}
+
+function restart() {
+  playerHP = 100; enemyHP = 100; round = 1; busy = false;
+  // Reset all state
+  Object.keys(S).forEach(k => {
+    S[k] = false;
+    const tr = document.getElementById('tr'+k);
+    const tv = document.getElementById('tv'+k);
+    const cc = document.getElementById('c'+k);
+    if(tr){ tr.classList.remove('on'); }
+    if(tv){ tv.textContent='F'; tv.className='tval'; }
+    if(cc){ cc.classList.remove('on'); }
+  });
+  document.getElementById('screenWin').classList.remove('show');
+  document.getElementById('screenLose').classList.remove('show');
+  document.getElementById('roundNum').textContent = '1';
+  document.getElementById('enemyAtkBar').textContent = '⏳ INIMIGO VAI ATACAR APÓS SUA JOGADA';
+  document.getElementById('enemyAtkBar').classList.remove('danger');
+  document.getElementById('logBox').innerHTML = '<div class="log-entry"><span>⚙️</span><span class="log-time">[00:00]</span><span class="log-s">Novo combate iniciado!</span></div>';
+  updateHP();
+  updateAtks();
+}
+
+// INIT
+updateAtks();
+updateHP();
+</script>
+</body>
+</html>
